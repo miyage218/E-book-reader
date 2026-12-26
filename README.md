@@ -1,41 +1,28 @@
-# Okuyucu — Kindle benzeri PDF kitap okuyucu
+# Okuyucu
 
-Telefonda kullanılmak üzere tasarlanmış, göz yormayan bir PDF okuma uygulaması (HTML / PWA).
-Tamamen tarayıcıda çalışır; kitaplarınız hiçbir sunucuya gönderilmez.
+Telefonda kullanılmak üzere tasarlanmış PDF, EPUB ve TXT okuyucu (HTML / PWA).
+Tamamen tarayıcıda çalışır; kitaplar hiçbir sunucuya gönderilmez.
 
 ## Özellikler
-- **Birden fazla PDF ekleme** — “PDF ekle” ile bir veya birden çok dosya seçilir.
-- **Kalıcı kitaplık** — PDF'ler ve okuma konumu cihazda (IndexedDB) saklanır; uygulama kapansa da kalır.
-- **Kaldığın yerden devam** — her sayfa çevirişte konum otomatik kaydedilir.
-- **Ana ekran** — “Okumaya devam et” kartı, her kitap için yüzde, kalan sayfa sayısı ve son okuma zamanı.
-- **Kindle görünümü**
-  - *Metin* modu: PDF'teki yazı çıkarılıp e-kitap gibi yeniden dizilir (Literata yazı tipi, iki yana yaslı, ayarlanabilir boyut / satır aralığı / kenar boşluğu).
-  - *Orijinal sayfa* modu: PDF sayfası olduğu gibi gösterilir (taranmış PDF'ler otomatik bu modda açılır).
-  - Temalar: Beyaz, Kağıt, Sepya, Gece.
-  - Alt bilgi: okunan yüzde, sayfa, kalan okuma süresi.
-- **Gezinme** — sağa/sola dokun veya kaydır; ortaya dokununca menü (içindekiler, sayfa kaydırıcısı, görünüm ayarları).
-- **Çevrimdışı** — bir kez açıldıktan sonra internet olmadan çalışır.
+- **Kitaplık:** kaldığın cümle, haftalık okuma süresi ve günlük hedef, arama, filtre, sıralama, kapak/liste görünümü.
+- **Okuma:** Metin görünümü (yazı tipi, boyut, aralık, 6 tema, parlaklık) ve Orijinal sayfa görünümü (yakınlaştırma, boş kenarları kırpma).
+- **Vurgu ve not:** sözcüğe uzun bas, sürükle; renk seç, not yaz, kopyala, çevir. "Çevir" seçilen metni Google Çeviri'de açar.
+- **Yer imi, içindekiler, kitapta arama** ve atlamadan sonra eski sayfaya dönüş.
+- **Sesli okuma:** cümleyi işaretler, sayfayı kendi çevirir.
+- **Yedek:** konum, not ve yer imleri tek dosyada (kitap dosyaları hariç).
+- Çevrimdışı çalışır, yeni sürümü kendiliğinden alır.
 
-## Telefona kurulum
-Uygulama bir web sunucusundan (HTTPS) açılmalıdır; `index.html` dosyasını doğrudan açmak çalışmaz.
+## Veriler
+Kitaplar IndexedDB'de (`kindle-reader`, sürüm 1), ayarlar ve okuma günlüğü localStorage'da durur.
+Bu adları, veritabanı sürümünü ve kitap kimliğini (`dosyaadı::boyut`) değiştirmeyin; kullanıcıların kitapları kaybolur.
+Sayfa kapanırken IndexedDB'ye yazmayın; Safari veritabanını kilitleyebiliyor (bkz. `saveOnExit`).
 
-En kolay yol **GitHub Pages**:
-1. GitHub'da depo → **Settings → Pages**.
-2. *Source*: “Deploy from a branch”, branch: `master` (veya `main`), klasör: `/ (root)` → **Save**.
-3. Birkaç dakika sonra adres hazır olur: `https://<kullanıcı-adı>.github.io/<depo-adı>/`
-4. Telefonda bu adresi açın:
-   - **iPhone (Safari):** Paylaş → **Ana Ekrana Ekle**
-   - **Android (Chrome):** ⋮ menü → **Ana ekrana ekle / Uygulamayı yükle**
+## Yeni sürüm yayınlama
+`master` dalına gönderilen her değişiklik GitHub Pages'te yayınlanır. Önce sürüm numarasını üç yerde birlikte artırın:
+`sw.js` (`VERSION`), `js/core.js` (`APP_V`), `index.html` (`?v=`). Artırılmazsa telefonlardaki kopya eski kalır.
 
-Ana ekrandan açıldığında tam ekran, uygulama gibi çalışır.
+## Dosyalar
+`js/core.js` depolama ve ayarlar, `extract.js` PDF/EPUB/TXT metni, `library.js` kitaplık, `reader.js` okuyucu,
+`tools.js` not/arama/sesli okuma, `main.js` olaylar. Deneme: `python3 -m http.server`.
 
-## Bilgisayarda deneme
-```bash
-npx http-server .     # veya: python3 -m http.server
-```
-Ardından `http://localhost:8080` adresini açın.
-
-## Notlar
-- Metin modu, PDF'in içindeki yazıyı kullanır; karmaşık sayfa düzenlerinde (tablo, çok sütun, dipnot) bazı satırlar karışabilir — o zaman *Aa → Orijinal sayfa* seçin.
-- Veriler tarayıcıya aittir: tarayıcı verilerini silmek kitaplığı da siler.
-- PDF işleme: [pdf.js](https://mozilla.github.io/pdf.js/) (Apache 2.0, `lib/` içinde).
+PDF işleme: [pdf.js](https://mozilla.github.io/pdf.js/) (Apache 2.0). Yazı tipleri: Literata (OFL), Atkinson Hyperlegible.

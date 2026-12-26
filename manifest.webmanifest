@@ -1,7 +1,7 @@
 {
-  "name": "Okuyucu – PDF Kitap Okuyucu",
+  "name": "Okuyucu",
   "short_name": "Okuyucu",
-  "description": "Kindle benzeri, göz yormayan PDF kitap okuyucu",
+  "description": "PDF, EPUB ve TXT kitaplar için göz yormayan okuyucu",
   "lang": "tr",
   "start_url": "./",
   "scope": "./",
