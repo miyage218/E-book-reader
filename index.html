@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
   <title>Okuyucu</title>
-  <meta name="description" content="Kindle benzeri, göz yormayan PDF kitap okuyucu">
+  <meta name="description" content="PDF, EPUB ve TXT kitaplar için göz yormayan okuyucu">
   <meta name="theme-color" content="#f4f1ea">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -13,166 +13,188 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=2.0.0">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5L20 20"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol><symbol id="i-toc" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h6v7H4zM14 4h6v7h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></symbol><symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></symbol><symbol id="i-mark" viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"/></symbol><symbol id="i-speak" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 5.5v13M15.5 5.5v13"/></symbol><symbol id="i-prev" viewBox="0 0 24 24"><path d="M17 6l-8 6 8 6zM6 6v12"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M7 6l8 6-8 6zM18 6v12"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></symbol><symbol id="i-ret" viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h11a5 5 0 0 1 0 10"/></symbol></svg>
 
 <!-- ============ KİTAPLIK ============ -->
-<section id="library" class="view">
+<main id="library">
   <header class="lib-head">
-    <h1>Kitaplığım</h1>
-    <div class="lib-actions">
-      <button class="icon-btn" id="libTheme" aria-label="Tema">
-        <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
-      </button>
-      <label class="add-btn" aria-label="PDF ekle">
-        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-        <span>PDF ekle</span>
-        <input type="file" id="fileInput" accept="application/pdf,.pdf" multiple hidden>
-      </label>
-    </div>
+    <h1>Kitaplık</h1>
+    <button class="icon-btn" id="libSearchBtn" aria-label="Kitaplıkta ara"><svg aria-hidden="true"><use href="#i-search"/></svg></button>
+    <button class="icon-btn" id="statsBtn" aria-label="Okuma süresi ve yedek"><svg aria-hidden="true"><use href="#i-chart"/></svg></button>
+    <button class="icon-btn txt" id="libTheme" aria-label="Görünüm">Aa</button>
   </header>
+  <input type="search" id="libSearch" class="field" placeholder="Kitap ya da yazar" aria-label="Kitap ya da yazar" hidden>
 
-  <div id="continue"></div>
+  <div id="continue" hidden></div>
+  <button id="week" hidden></button>
 
-  <div class="lib-sub" id="libSub"></div>
-  <ul id="bookList" class="book-list"></ul>
+  <section id="shelf" hidden>
+    <div id="filters" class="filters">
+      <button data-f="all">Tümü <span></span></button>
+      <button data-f="reading">Okunan <span></span></button>
+      <button data-f="new">Yeni <span></span></button>
+      <button data-f="done">Biten <span></span></button>
+    </div>
+    <div class="shelf-tools">
+      <select id="sortSel" aria-label="Sıralama">
+        <option value="recent">Son okunan</option>
+        <option value="added">Son eklenen</option>
+        <option value="title">Ada göre</option>
+        <option value="progress">İlerlemeye göre</option>
+      </select>
+      <button class="icon-btn" id="viewBtn"></button>
+    </div>
+    <ul id="bookList" class="grid"></ul>
+  </section>
 
-  <div id="empty" class="empty" hidden>
-    <svg viewBox="0 0 48 48"><path d="M8 8h13a5 5 0 0 1 5 5v27a4 4 0 0 0-4-4H8zM40 8H27a5 5 0 0 0-5 5v27a4 4 0 0 1 4-4h14z"/></svg>
-    <p>Kitaplığınız boş.</p>
-    <p class="muted">Başlamak için <b>PDF ekle</b> düğmesine dokunun.<br>Birden fazla dosyayı aynı anda seçebilirsiniz.</p>
+  <p id="stuck" hidden>Kitaplık henüz yüklenemedi. Kitapların cihazda duruyor. Uygulamayı tamamen kapatıp yeniden aç.</p>
+
+  <div id="empty" hidden>
+    <p class="empty-title">İlk kitabını ekle</p>
+    <p>PDF, EPUB ve TXT dosyalarını açar. Birden fazla dosyayı aynı anda seçebilirsin. Kitaplar yalnızca bu cihazda saklanır.</p>
+    <label class="primary">Dosya seç
+      <input type="file" class="file-books vh" accept=".pdf,.epub,.txt,application/pdf,application/epub+zip,text/plain" multiple></label>
   </div>
 
-  <footer class="lib-foot" id="storageInfo"></footer>
-</section>
+  <label class="fab"><svg aria-hidden="true"><use href="#i-plus"/></svg><span>Kitap ekle</span>
+    <input type="file" class="file-books vh" accept=".pdf,.epub,.txt,application/pdf,application/epub+zip,text/plain" multiple></label>
+</main>
 
 <!-- ============ OKUYUCU ============ -->
-<section id="reader" class="view" hidden>
-  <!-- metin (yeniden akışlı) görünüm -->
+<section id="reader" aria-label="Okuyucu" hidden>
   <div id="pageview"><div id="flow"></div></div>
-  <!-- orijinal sayfa görünümü -->
   <div id="pdfview" hidden><canvas id="pdfCanvas"></canvas></div>
-
+  <div id="ribbon"></div>
   <div id="tapzone"></div>
 
   <footer id="rfoot">
-    <span id="fPct">%0</span>
-    <span id="fPage"></span>
-    <span id="fLeft"></span>
+    <span id="fPct">%0</span><span id="fPage"></span><span id="fLeft"></span>
     <div id="fBar"><i></i></div>
   </footer>
+  <button id="backPill" hidden><svg aria-hidden="true"><use href="#i-ret"/></svg><span></span></button>
 
-  <!-- menü -->
   <div id="menuTop" class="menu-bar" hidden>
-    <button class="icon-btn" id="btnBack" aria-label="Kitaplık">
-      <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
-    </button>
+    <button class="icon-btn" id="btnBack" aria-label="Kitaplığa dön"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
     <div class="menu-title" id="mTitle"></div>
-    <button class="icon-btn" id="btnToc" aria-label="İçindekiler">
-      <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
-    </button>
-    <button class="icon-btn txt" id="btnAa" aria-label="Görünüm ayarları">Aa</button>
+    <button class="icon-btn" id="btnSearch" aria-label="Kitapta ara"><svg aria-hidden="true"><use href="#i-search"/></svg></button>
+    <button class="icon-btn" id="btnMark" aria-label="Yer imi"><svg aria-hidden="true"><use href="#i-mark"/></svg></button>
   </div>
   <div id="menuBottom" class="menu-bar bottom" hidden>
-    <div class="slider-row">
-      <input type="range" id="slider" min="1" max="1" value="1">
-    </div>
     <div class="slider-label" id="sliderLabel"></div>
+    <input type="range" id="slider" min="1" max="1" value="1" aria-label="Sayfa">
+    <div class="tools">
+      <button id="btnToc"><svg aria-hidden="true"><use href="#i-toc"/></svg>İçindekiler</button>
+      <button id="btnSpeak"><svg aria-hidden="true"><use href="#i-speak"/></svg>Dinle</button>
+      <button id="btnAa"><b>Aa</b>Görünüm</button>
+    </div>
   </div>
 
-  <div id="loading" class="loading" hidden>
-    <div class="spinner"></div>
+  <div id="selBar" role="toolbar" aria-label="Seçim" hidden>
+    <p id="selNote" hidden></p>
+    <div class="dots"><button data-c="y" class="dot dot-y" aria-label="Sarı vurgula"></button><button data-c="g" class="dot dot-g" aria-label="Yeşil vurgula"></button><button data-c="b" class="dot dot-b" aria-label="Mavi vurgula"></button><button data-c="p" class="dot dot-p" aria-label="Pembe vurgula"></button></div>
+    <div class="sel-acts">
+      <button data-s="note">Not</button>
+      <button data-s="copy">Kopyala</button>
+      <button data-s="translate">Çevir</button>
+      <button data-s="speak" class="if-new">Dinle</button>
+      <button data-s="remove" class="if-mark">Kaldır</button>
+    </div>
+  </div>
+
+  <div id="speech" role="toolbar" aria-label="Sesli okuma" hidden>
+    <button id="spRate" aria-label="Okuma hızı"></button>
+    <button id="spPrev" class="icon-btn" aria-label="Önceki cümle"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
+    <button id="spPlay" class="icon-btn"></button>
+    <button id="spNext" class="icon-btn" aria-label="Sonraki cümle"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
+    <button id="spStop" class="icon-btn" aria-label="Sesli okumayı kapat"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+
+  <div id="loading" hidden>
     <p id="loadingText">Açılıyor…</p>
     <div class="lbar"><i id="loadingBar"></i></div>
   </div>
 </section>
 
-<!-- Ayarlar -->
-<div id="sheetAa" class="sheet" hidden>
-  <div class="sheet-grip"></div>
-  <div class="set-row">
-    <span class="set-label">Görünüm</span>
-    <div class="seg" data-key="mode">
-      <button data-v="text">Metin</button>
-      <button data-v="page">Orijinal sayfa</button>
-    </div>
-  </div>
-  <div class="set-row text-only">
-    <span class="set-label">Yazı tipi</span>
-    <div class="seg" data-key="font">
-      <button data-v="literata" style="font-family:Literata,serif">Literata</button>
-      <button data-v="georgia" style="font-family:Georgia,serif">Georgia</button>
-      <button data-v="sans" style="font-family:system-ui,sans-serif">Sade</button>
-    </div>
-  </div>
-  <div class="set-row text-only">
-    <span class="set-label">Boyut</span>
-    <div class="stepper">
-      <button id="fsMinus" aria-label="Küçült"><span style="font-size:14px">A</span></button>
-      <span id="fsVal"></span>
-      <button id="fsPlus" aria-label="Büyüt"><span style="font-size:22px">A</span></button>
-    </div>
-  </div>
-  <div class="set-row text-only">
-    <span class="set-label">Satır aralığı</span>
-    <div class="seg" data-key="lh">
-      <button data-v="1.4">Dar</button>
-      <button data-v="1.6">Orta</button>
-      <button data-v="1.85">Geniş</button>
-    </div>
-  </div>
-  <div class="set-row text-only">
-    <span class="set-label">Kenar boşluğu</span>
-    <div class="seg" data-key="margin">
-      <button data-v="sm">Dar</button>
-      <button data-v="md">Orta</button>
-      <button data-v="lg">Geniş</button>
-    </div>
-  </div>
-  <div class="set-row text-only">
-    <span class="set-label">Hizalama</span>
-    <div class="seg" data-key="justify">
-      <button data-v="true">İki yana</button>
-      <button data-v="false">Sola</button>
-    </div>
-  </div>
-  <div class="set-row">
-    <span class="set-label">Tema</span>
-    <div class="themes" data-key="theme">
-      <button data-v="white" class="sw sw-white" aria-label="Beyaz">Aa</button>
-      <button data-v="paper" class="sw sw-paper" aria-label="Kağıt">Aa</button>
-      <button data-v="sepia" class="sw sw-sepia" aria-label="Sepya">Aa</button>
-      <button data-v="dark" class="sw sw-dark" aria-label="Gece">Aa</button>
-    </div>
-  </div>
+<!-- Görünüm -->
+<div id="sheetAa" class="sheet" role="dialog" aria-label="Görünüm" hidden>
+  <div class="themes" data-key="theme"><button data-v="white" class="sw sw-white"><i>Aa</i>Beyaz</button><button data-v="paper" class="sw sw-paper"><i>Aa</i>Kağıt</button><button data-v="sepia" class="sw sw-sepia"><i>Aa</i>Sepya</button><button data-v="gray" class="sw sw-gray"><i>Aa</i>Gri</button><button data-v="dark" class="sw sw-dark"><i>Aa</i>Gece</button><button data-v="black" class="sw sw-black"><i>Aa</i>Siyah</button></div>
+  <div class="set-row "><span class="set-label">Parlaklık</span><input type="range" id="dimRange" min="35" max="100" value="100" aria-label="Parlaklık"></div>
+  <div class="set-row "><span class="set-label">Telefon koyu moddayken gece teması</span><div class="seg" data-key="autoDark"><button data-v="true">Açık</button><button data-v="false">Kapalı</button></div></div>
+  <div class="set-row book-only pdf-only"><span class="set-label">Sayfa</span><div class="seg" data-key="mode"><button data-v="text">Metin</button><button data-v="page">Orijinal</button></div></div>
+  <div class="set-row page-only"><span class="set-label">Boş kenarları kırp</span><div class="seg" data-key="crop"><button data-v="true">Açık</button><button data-v="false">Kapalı</button></div></div>
+  <div class="set-row text-only"><span class="set-label">Yazı boyutu</span><div class="stepper"><button id="fsMinus" aria-label="Küçült">−</button><span id="fsVal"></span><button id="fsPlus" aria-label="Büyüt">+</button></div></div>
+  <div class="set-row text-only stack"><span class="set-label">Yazı tipi</span><div class="seg" data-key="font"><button data-v="literata" style="font-family:Literata">Literata</button><button data-v="georgia" style="font-family:Georgia,serif">Georgia</button><button data-v="atkinson" style="font-family:Atkinson Hyperlegible">Atkinson</button><button data-v="sans">Sistem</button></div></div>
+  <div class="set-row text-only"><span class="set-label">Satır aralığı</span><div class="seg" data-key="lh"><button data-v="1.4">Dar</button><button data-v="1.6">Orta</button><button data-v="1.85">Geniş</button></div></div>
+  <div class="set-row text-only"><span class="set-label">Kenar boşluğu</span><div class="seg" data-key="margin"><button data-v="sm">Dar</button><button data-v="md">Orta</button><button data-v="lg">Geniş</button></div></div>
+  <div class="set-row text-only"><span class="set-label">Hizalama</span><div class="seg" data-key="justify"><button data-v="true">İki yana</button><button data-v="false">Sola</button></div></div>
+  <div class="set-row text-only"><span class="set-label">Sayfa animasyonu</span><div class="seg" data-key="anim"><button data-v="true">Açık</button><button data-v="false">Kapalı</button></div></div>
 </div>
 
-<!-- İçindekiler -->
-<div id="sheetToc" class="sheet tall" hidden>
-  <div class="sheet-grip"></div>
-  <h2>İçindekiler</h2>
-  <ul id="tocList" class="toc"></ul>
+<!-- İçindekiler, yer imleri, notlar -->
+<div id="sheetToc" class="sheet tall" role="dialog" aria-label="İçindekiler" hidden>
+  <div id="tocTabs" class="tabs" role="tablist">
+    <button role="tab" data-tab="toc">Bölümler</button>
+    <button role="tab" data-tab="bms">Yer imleri</button>
+    <button role="tab" data-tab="marks">Notlar</button>
+  </div>
+  <ul id="tocList" class="entries"></ul>
 </div>
 
+<!-- Arama -->
+<div id="sheetSearch" class="sheet top" role="dialog" aria-label="Kitapta ara" hidden>
+  <input type="search" id="searchInput" class="field" placeholder="Kitapta ara" aria-label="Kitapta ara" autocomplete="off" autocapitalize="off">
+  <ul id="searchList" class="entries"></ul>
+</div>
+
+<!-- Okuma süresi ve yedek -->
+<div id="sheetStats" class="sheet" role="dialog" aria-label="Okuma süresi" hidden>
+  <h2>Okuma süresi</h2>
+  <div id="month" aria-hidden="true"></div>
+  <p class="cap">Son 30 gün</p>
+  <dl id="statRows"></dl>
+  <div class="set-row "><span class="set-label">Günlük hedef</span><div class="stepper"><button id="goalMinus" aria-label="Azalt">−</button><span id="goalVal"></span><button id="goalPlus" aria-label="Artır">+</button></div></div>
+  <h2>Yedek</h2>
+  <p class="cap">Okuma konumu, notlar ve yer imleri tek dosyada saklanır. Kitap dosyaları yedeğe girmez.</p>
+  <div class="two">
+    <button id="backupOut" class="secondary">Yedek al</button>
+    <label class="secondary">Geri yükle<input type="file" id="backupIn" class="vh" accept=".json,application/json"></label>
+  </div>
+  <p class="cap" id="appInfo"></p>
+</div>
 
 <!-- Kitap işlemleri -->
-<div id="actionSheet" class="sheet action" hidden>
-  <div class="sheet-grip"></div>
+<div id="sheetBook" class="sheet action" role="dialog" aria-label="Kitap seçenekleri" hidden>
   <h2 id="asTitle"></h2>
-  <button data-act="rename">Yeniden adlandır</button>
+  <p class="cap" id="asMeta"></p>
+  <button data-act="notes">Notları paylaş</button>
+  <button data-act="rename">Adını değiştir</button>
+  <button data-act="finish">Bitti olarak işaretle</button>
   <button data-act="reset">Baştan başla</button>
-  <button data-act="delete" class="danger">Kitaplıktan sil</button>
-  <button data-act="cancel" class="cancel">Vazgeç</button>
+  <button data-act="delete" class="danger">Sil</button>
+</div>
+
+<!-- Soru penceresi -->
+<div id="sheetAsk" class="sheet top" role="dialog" aria-labelledby="askTitle" hidden>
+  <h2 id="askTitle"></h2>
+  <p id="askText"></p>
+  <input id="askInput" class="field" aria-labelledby="askTitle">
+  <textarea id="askArea" class="field" rows="5" aria-labelledby="askTitle"></textarea>
+  <div class="two"><button id="askCancel" class="secondary">Vazgeç</button><button id="askOk" class="primary"></button></div>
 </div>
 
 <div id="scrim" hidden></div>
+<div id="dim"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="lib/pdf.min.js"></script>
-<script src="js/app.js"></script>
+<script src="js/core.js?v=2.0.0"></script>
+<script src="js/extract.js?v=2.0.0"></script>
+<script src="js/library.js?v=2.0.0"></script>
+<script src="js/reader.js?v=2.0.0"></script>
+<script src="js/tools.js?v=2.0.0"></script>
+<script src="js/main.js?v=2.0.0"></script>
 </body>
 </html>
